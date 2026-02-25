@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>La Noche Astral · Pide tu coctel</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06060e;--card:#0f0f1c;--card2:#141425;--border:#1e1e32;
+  --neon:#c8ff00;--pink:#ff3fa4;--blue:#00cfff;--gold:#ffd166;--purple:#b97cff;
+  --text:#f0f0f5;--muted:#555;--muted2:#888;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);max-width:440px;margin:0 auto;min-height:100vh;padding-bottom:130px}
+body::before{content:'';position:fixed;inset:0;background:
+  radial-gradient(ellipse at 20% 20%,rgba(200,255,0,.04) 0%,transparent 60%),
+  radial-gradient(ellipse at 80% 80%,rgba(255,63,164,.05) 0%,transparent 60%);pointer-events:none;z-index:0}
+
+/* HERO */
+.hero{padding:32px 20px 24px;text-align:center;border-bottom:1px solid var(--border)}
+.hero-logo{font-family:'Bebas Neue',sans-serif;font-size:2.6rem;letter-spacing:4px;line-height:1;
+  background:linear-gradient(135deg,var(--pink) 0%,var(--purple) 50%,var(--neon) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-sub{font-size:.72rem;letter-spacing:3px;text-transform:uppercase;color:var(--muted2);margin-top:4px}
+.hero-tag{display:inline-block;margin-top:10px;padding:5px 16px;border-radius:20px;
+  background:rgba(200,255,0,.08);border:1px solid rgba(200,255,0,.2);
+  font-size:.72rem;color:var(--neon);font-weight:700;letter-spacing:1px}
+
+/* MESA */
+.mesa-bar{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;background:var(--card)}
+.mesa-bar label{font-size:.7rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted2);white-space:nowrap;font-weight:700}
+.mesa-input{flex:1;background:var(--bg);border:1px solid var(--border);color:var(--text);
+  border-radius:8px;padding:8px 12px;font-size:.88rem;font-family:'Outfit',sans-serif;outline:none}
+.mesa-input:focus{border-color:var(--pink)}
+.mesa-input::placeholder{color:var(--muted)}
+
+/* PROMO CARDS */
+.promos{display:grid;grid-template-columns:1fr 1fr;gap:0;border-bottom:1px solid var(--border)}
+.pc{padding:14px 12px;text-align:center;cursor:pointer;transition:all.2s;border-right:1px solid var(--border);user-select:none}
+.pc:last-child{border-right:none}
+.pc.a{background:linear-gradient(135deg,#1c0010,#2a0018)}
+.pc.b{background:linear-gradient(135deg,#0f1800,#192600)}
+.pc.active-promo.a{background:linear-gradient(135deg,#2e001a,#420026);outline:2px solid var(--pink);outline-offset:-2px}
+.pc.active-promo.b{background:linear-gradient(135deg,#192300,#2e4400);outline:2px solid var(--neon);outline-offset:-2px}
+.pc:active{transform:scale(.97)}
+.pc-icon{font-size:1.4rem;margin-bottom:4px}
+.pc-label{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:2px}
+.pc.a .pc-label{color:var(--pink)}.pc.b .pc-label{color:var(--neon)}
+.pc-price{font-family:'Bebas Neue',sans-serif;font-size:1.7rem;line-height:1}
+.pc.a .pc-price{color:var(--pink)}.pc.b .pc-price{color:var(--neon)}
+.pc-sub{font-size:.6rem;color:var(--muted2);margin-top:3px;line-height:1.4}
+.pc-hint{font-size:.6rem;margin-top:6px;color:var(--muted2)}
+.pc.active-promo.a .pc-hint{color:var(--pink)}
+.pc.active-promo.b .pc-hint{color:var(--neon)}
+
+/* ORDER BAR */
+.order-bar{background:rgba(6,6,14,.95);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);
+  padding:8px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:50}
+.ob-left{display:flex;align-items:center;gap:10px}
+.ob-logo{font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:2px;
+  background:linear-gradient(90deg,var(--pink),var(--neon));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.ob-count{background:var(--pink);color:#fff;border-radius:20px;font-size:.65rem;font-weight:800;padding:3px 9px;display:none}
+.ob-total{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;color:var(--neon)}
+
+/* SECTIONS */
+.sec{padding:14px 16px 8px;display:flex;align-items:center;gap:8px}
+.sec-line{flex:1;height:1px;background:var(--border)}
+.sec-txt{font-family:'Bebas Neue',sans-serif;font-size:.85rem;letter-spacing:3px;white-space:nowrap}
+.sec-txt.pisco{color:var(--neon)}.sec-txt.ron{color:var(--pink)}.sec-txt.vodka{color:var(--blue)}.sec-txt.vino{color:var(--gold)}
+
+/* ITEMS */
+.items{padding:0 12px}
+.item{display:flex;align-items:center;background:var(--card);border:1px solid var(--border);
+  border-radius:13px;margin-bottom:8px;padding:12px;gap:10px;transition:border-color.2s}
+.item.selected{border-color:#2e2e50}
+.item-info{flex:1;min-width:0}
+.item-name{font-size:.88rem;font-weight:700;line-height:1.2}
+.item-sub{font-size:.65rem;color:var(--muted2);margin-top:3px}
+.item-price{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;color:var(--muted2);flex-shrink:0}
+.item-ctrl{display:flex;align-items:center;flex-shrink:0}
+.ibm,.ibp{width:34px;height:34px;border:none;cursor:pointer;font-size:1.1rem;font-weight:800;
+  display:flex;align-items:center;justify-content:center;transition:all.1s;user-select:none}
+.ibm{background:#181830;color:var(--muted);border-radius:9px 0 0 9px}
+.ibm:active{transform:scale(.88)}
+.ibp{border-radius:0 9px 9px 0}
+.ibp.pisco{background:var(--neon);color:#000}.ibp.ron{background:var(--pink);color:#fff}
+.ibp.vodka{background:var(--blue);color:#000}.ibp.vino{background:var(--gold);color:#000}
+.ibp:active{opacity:.75;transform:scale(.88)}
+.icnt{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;width:34px;height:34px;
+  text-align:center;line-height:34px;background:#111120;
+  border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+
+/* BOTTOM */
+.bottom{position:fixed;bottom:0;left:0;right:0;max-width:440px;margin:0 auto;
+  background:rgba(6,6,14,.98);backdrop-filter:blur(20px);border-top:1px solid var(--border);padding:12px 16px 20px}
+.bot-total-lbl{font-size:.58rem;text-transform:uppercase;letter-spacing:2px;color:var(--muted)}
+.bot-total{font-family:'Bebas Neue',sans-serif;font-size:2rem;line-height:1}
+.bot-total span{color:var(--neon)}
+.bot-items{font-size:.65rem;color:var(--muted2);margin-bottom:10px}
+.btn-pedir{width:100%;padding:16px;border-radius:14px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;font-size:1rem;font-weight:800;
+  font-family:'Outfit',sans-serif;display:flex;align-items:center;justify-content:center;gap:10px;transition:all.15s}
+.btn-pedir:active{transform:scale(.98);opacity:.88}
+.btn-pedir:disabled{background:#1e1e30;color:var(--muted);cursor:not-allowed;transform:none}
+
+/* NOTA */
+.nota-lbl{font-size:.63rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted2);margin-bottom:5px;padding:0 2px}
+.nota-input{width:100%;background:var(--card);border:1px solid var(--border);color:var(--text);
+  border-radius:10px;padding:10px 12px;font-size:.82rem;font-family:'Outfit',sans-serif;outline:none;resize:none}
+.nota-input:focus{border-color:var(--purple)}
+.nota-input::placeholder{color:var(--muted)}
+
+/* CONFIRM MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:100;display:flex;align-items:flex-end;backdrop-filter:blur(8px)}
+.modal-bg.hidden{display:none}
+.modal{background:#0e0e1c;border:1px solid var(--border);border-radius:22px 22px 0 0;
+  padding:24px 18px 36px;width:100%;max-width:440px;margin:0 auto}
+.modal-title{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:2px;margin-bottom:6px}
+.modal-summary{background:var(--card2);border:1px solid var(--border);border-radius:12px;
+  padding:14px;margin:12px 0;max-height:200px;overflow-y:auto}
+.ms-row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);font-size:.82rem}
+.ms-row:last-child{border-bottom:none}
+.ms-name{color:var(--muted2)}.ms-price{font-family:'Bebas Neue',sans-serif;font-size:.95rem;color:var(--neon)}
+.modal-total-row{display:flex;justify-content:space-between;align-items:center;margin:10px 0 16px}
+.mt-lbl{font-size:.7rem;text-transform:uppercase;letter-spacing:2px;color:var(--muted2)}
+.mt-val{font-family:'Bebas Neue',sans-serif;font-size:2rem;color:var(--neon)}
+.btn-wa{width:100%;padding:16px;border-radius:14px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;font-size:1rem;font-weight:800;
+  font-family:'Outfit',sans-serif;display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:10px;transition:all.15s}
+.btn-wa:active{transform:scale(.98);opacity:.88}
+.btn-canc{width:100%;padding:12px;background:none;border:none;color:var(--muted2);font-size:.82rem;cursor:pointer;font-family:'Outfit',sans-serif}
+
+/* PROMO SELECTOR MODAL */
+.pm-bg{position:fixed;inset:0;background:rgba(0,0,0,.93);z-index:200;display:flex;align-items:flex-end;backdrop-filter:blur(10px)}
+.pm-bg.hidden{display:none}
+.pm-sheet{background:#0e0e1c;border:1px solid var(--border);border-radius:22px 22px 0 0;
+  width:100%;max-width:440px;margin:0 auto;max-height:90vh;display:flex;flex-direction:column}
+.pm-head{padding:18px 18px 10px;flex-shrink:0}
+.pm-top{display:flex;justify-content:space-between;align-items:flex-start}
+.pm-title{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:2px}
+.pm-title.pink{color:var(--pink)}.pm-title.green{color:var(--neon)}
+.pm-close{background:none;border:none;color:var(--muted2);font-size:1.4rem;cursor:pointer;padding:0 4px;line-height:1}
+.pm-desc{font-size:.72rem;color:var(--muted2);margin-top:4px;line-height:1.5}
+
+/* Progress strip */
+.pm-progress{background:var(--card2);border:1px solid var(--border);border-radius:12px;
+  padding:10px 14px;margin:10px 0 0;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0}
+.pm-prog-left{flex:1}
+.pm-prog-label{font-size:.65rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted2);font-weight:700}
+.pm-prog-count{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;line-height:1;margin-top:2px}
+.pm-prog-count.pink{color:var(--pink)}.pm-prog-count.green{color:var(--neon)}
+.pm-prog-bar-bg{height:5px;background:rgba(255,255,255,.07);border-radius:4px;margin-top:5px;overflow:hidden}
+.pm-prog-bar{height:100%;border-radius:4px;transition:width .25s}
+.pm-prog-bar.pink{background:var(--pink)}.pm-prog-bar.green{background:var(--neon)}
+.pm-prog-price{font-family:'Bebas Neue',sans-serif;font-size:2rem;line-height:1}
+.pm-prog-price.pink{color:var(--pink)}.pm-prog-price.green{color:var(--neon)}
+
+/* Sets already added */
+.pm-sets-box{padding:0 16px;flex-shrink:0}
+.pm-sets-title{font-size:.6rem;text-transform:uppercase;letter-spacing:2px;color:var(--gold);font-weight:700;margin:8px 0 4px}
+.pm-set-row{display:flex;align-items:center;background:rgba(255,255,255,.04);border:1px solid var(--border);
+  border-radius:8px;padding:6px 10px;margin-bottom:4px;gap:6px}
+.pm-set-names{flex:1;font-size:.72rem;color:var(--muted2)}
+.pm-set-price{font-family:'Bebas Neue',sans-serif;font-size:.95rem}
+.pm-set-price.pink{color:var(--pink)}.pm-set-price.green{color:var(--neon)}
+.pm-set-del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:.85rem;padding:0 2px}
+
+/* Tabs (for 2x18) */
+.pm-tabs{display:flex;gap:0;padding:0 16px;margin-top:10px;flex-shrink:0;border-bottom:1px solid var(--border)}
+.pm-tab{flex:1;padding:9px 4px;text-align:center;font-size:.7rem;font-weight:800;letter-spacing:1px;
+  text-transform:uppercase;cursor:pointer;border-bottom:2px solid transparent;color:var(--muted2);transition:all.2s}
+.pm-tab.active{color:var(--neon);border-bottom-color:var(--neon)}
+
+/* Items list inside modal */
+.pm-scroll{flex:1;overflow-y:auto;padding:10px 16px 4px}
+.pm-item{display:flex;align-items:center;background:var(--card);border:1px solid var(--border);
+  border-radius:11px;margin-bottom:7px;padding:10px 10px;gap:8px;transition:border-color.15s}
+.pm-item.has-qty{border-color:rgba(255,255,255,.15)}
+.pm-item-info{flex:1;min-width:0}
+.pm-item-name{font-size:.85rem;font-weight:700}
+.pm-item-sub{font-size:.62rem;color:var(--muted2);margin-top:2px}
+.pm-item-price{font-family:'Bebas Neue',sans-serif;font-size:1rem;color:var(--muted2);flex-shrink:0}
+.pm-ctrl{display:flex;align-items:center;flex-shrink:0}
+.pibm,.pibp{width:32px;height:32px;border:none;cursor:pointer;font-size:1rem;font-weight:800;
+  display:flex;align-items:center;justify-content:center;transition:all.1s;user-select:none}
+.pibm{background:#181830;color:var(--muted);border-radius:8px 0 0 8px}
+.pibm:active{transform:scale(.85)}
+.pibp.pink{background:var(--pink);color:#fff;border-radius:0 8px 8px 0}
+.pibp.green{background:var(--neon);color:#000;border-radius:0 8px 8px 0}
+.pibp:active{opacity:.75;transform:scale(.85)}
+.picnt{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;width:32px;height:32px;
+  text-align:center;line-height:32px;background:#111120;
+  border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+
+/* Bottom button inside modal */
+.pm-footer{padding:10px 16px 28px;flex-shrink:0;border-top:1px solid var(--border)}
+.btn-add-set{width:100%;padding:15px;border-radius:13px;border:none;cursor:pointer;
+  font-size:.95rem;font-weight:800;font-family:'Outfit',sans-serif;
+  display:flex;align-items:center;justify-content:center;gap:8px;transition:all.15s}
+.btn-add-set.pink{background:var(--pink);color:#fff}
+.btn-add-set.green{background:var(--neon);color:#000}
+.btn-add-set:disabled{background:#1e1e30;color:var(--muted);cursor:not-allowed}
+.btn-add-set:active:not(:disabled){transform:scale(.98)}
+</style>
+</head>
+<body>
+
+<div class="order-bar">
+  <div class="ob-left">
+    <div class="ob-logo">LA NOCHE ASTRAL</div>
+    <div class="ob-count" id="obCount">0</div>
+  </div>
+  <div class="ob-total" id="obTotal"></div>
+</div>
+
+<div class="hero">
+  <div class="hero-logo">LA NOCHE<br>ASTRAL</div>
+  <div class="hero-sub">Cocteles · Bar</div>
+  <div class="hero-tag">🌙 Jue – Dom · 7:00pm – 12:00am</div>
+</div>
+
+<div class="mesa-bar">
+  <label>📍 Mesa / Nombre</label>
+  <input class="mesa-input" id="mesaInput" type="text" placeholder="Ej: Mesa 5 · Juan · Salón VIP" maxlength="40">
+</div>
+
+<!-- PROMO CARDS -->
+<div class="promos">
+  <div class="pc a" id="card2x12" onclick="openPromo('2x12')">
+    <div class="pc-icon">🔥</div>
+    <div class="pc-label">Clásicos</div>
+    <div class="pc-price">2×12</div>
+    <div class="pc-sub">Cuba Libre · Mojito<br>Chilcano · Screwdriver</div>
+    <div class="pc-hint" id="hint2x12">Toca para elegir</div>
+  </div>
+  <div class="pc b" id="card2x18" onclick="openPromo('2x18')">
+    <div class="pc-icon">💀</div>
+    <div class="pc-label">Carta completa</div>
+    <div class="pc-price">2×18</div>
+    <div class="pc-sub">Toda la carta:<br>Pisco · Ron · Vodka · Vino</div>
+    <div class="pc-hint" id="hint2x18">Toca para elegir</div>
+  </div>
+</div>
+
+<!-- CARTA POR CATEGORÍA -->
+<div class="sec"><div class="sec-line"></div><div class="sec-txt pisco">🥃 PISCO</div><div class="sec-line"></div></div>
+<div class="items" id="list-pisco"></div>
+<div class="sec"><div class="sec-line"></div><div class="sec-txt ron">🍹 RON</div><div class="sec-line"></div></div>
+<div class="items" id="list-ron"></div>
+<div class="sec"><div class="sec-line"></div><div class="sec-txt vodka">🔵 VODKA</div><div class="sec-line"></div></div>
+<div class="items" id="list-vodka"></div>
+<div class="sec"><div class="sec-line"></div><div class="sec-txt vino">🍷 VINO</div><div class="sec-line"></div></div>
+<div class="items" id="list-vino"></div>
+
+<div style="padding:10px 12px 4px">
+  <div class="nota-lbl">💬 Nota o comentario (opcional)</div>
+  <textarea class="nota-input" id="notaInput" rows="2" placeholder="Sin hielo, extra limón, alergia a..."></textarea>
+</div>
+
+<!-- BOTTOM -->
+<div class="bottom">
+  <div class="bot-total-lbl">Tu pedido</div>
+  <div class="bot-total">S/ <span id="gTotal">0</span></div>
+  <div class="bot-items" id="botItems">Agrega cocteles para pedir</div>
+  <button class="btn-pedir" id="btnPedir" onclick="openConfirm()" disabled>
+    <span style="font-size:1.3rem">💬</span> Enviar pedido por WhatsApp
+  </button>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-bg hidden" id="modalBg">
+  <div class="modal">
+    <div class="modal-title">Confirma tu pedido</div>
+    <div style="font-size:.75rem;color:var(--muted2);margin-bottom:4px" id="mMesa"></div>
+    <div class="modal-summary" id="modalSummary"></div>
+    <div class="modal-total-row">
+      <div class="mt-lbl">Total estimado</div>
+      <div class="mt-val" id="mTotal">S/ 0</div>
+    </div>
+    <div style="font-size:.7rem;color:var(--muted2);margin-bottom:14px;line-height:1.5">
+      📲 Tu pedido se enviará directo al WhatsApp del bar.<br>El bar confirmará y empezará a prepararlo.
+    </div>
+    <button class="btn-wa" onclick="sendWhatsApp()"><span style="font-size:1.3rem">📲</span> Confirmar y enviar por WhatsApp</button>
+    <button class="btn-canc" onclick="closeConfirm()">← Volver y editar</button>
+  </div>
+</div>
+
+<!-- PROMO MODAL -->
+<div class="pm-bg hidden" id="pmBg">
+  <div class="pm-sheet">
+    <!-- Head -->
+    <div class="pm-head">
+      <div class="pm-top">
+        <div>
+          <div class="pm-title" id="pmTitle"></div>
+          <div class="pm-desc" id="pmDesc"></div>
+        </div>
+        <button class="pm-close" onclick="closePromo()">✕</button>
+      </div>
+      <!-- Progress -->
+      <div class="pm-progress">
+        <div class="pm-prog-left">
+          <div class="pm-prog-label">Bebidas seleccionadas</div>
+          <div class="pm-prog-count" id="pmProgCount">0 / 2</div>
+          <div class="pm-prog-bar-bg"><div class="pm-prog-bar" id="pmProgBar" style="width:0%"></div></div>
+        </div>
+        <div class="pm-prog-price" id="pmProgPrice"></div>
+      </div>
+    </div>
+
+    <!-- Sets ya agregados -->
+    <div class="pm-sets-box" id="pmSetsBox" style="display:none">
+      <div class="pm-sets-title">✅ Sets en tu pedido</div>
+      <div id="pmSetsList"></div>
+    </div>
+
+    <!-- Tabs solo para 2x18 -->
+    <div class="pm-tabs" id="pmTabs" style="display:none">
+      <div class="pm-tab active" id="tab-pisco" onclick="switchTab('pisco')">🥃 Pisco</div>
+      <div class="pm-tab" id="tab-ron" onclick="switchTab('ron')">🍹 Ron</div>
+      <div class="pm-tab" id="tab-vodka" onclick="switchTab('vodka')">🔵 Vodka</div>
+      <div class="pm-tab" id="tab-vino" onclick="switchTab('vino')">🍷 Vino</div>
+    </div>
+
+    <!-- Items -->
+    <div class="pm-scroll" id="pmScroll"></div>
+
+    <!-- Footer -->
+    <div class="pm-footer">
+      <button class="btn-add-set" id="btnAddSet" onclick="addSet()" disabled></button>
+    </div>
+  </div>
+</div>
+
+<script>
+const BAR_WHATSAPP = '51912836010';
+
+const MENU = {
+  pisco:[
+    {id:'p1',name:'La Mamadita',sub:'Algarrobina · Pisco Quebranta / Leche / Algarrobina',price:13},
+    {id:'p2',name:'El Travieso Mayor',sub:'Pisco Sour · Pisco Quebranta / Z. Limón',price:12},
+    {id:'p3',name:'Sour de Maracuyá',sub:'Pisco Quebranta / Z. Maracuyá',price:13},
+    {id:'p4',name:'La Malcriada',sub:'Chilcano Clásico · Pisco / Z. Limón / Ginger',price:12},
+    {id:'p5',name:'Chilcano de Maracuyá',sub:'Pisco Quebranta / Z. Maracuyá / Ginger',price:13},
+    {id:'p6',name:'La Jugadora',sub:'Machu Picchu · Pisco Acho. / Z. Naranja / Menta',price:15},
+    {id:'p7',name:'Tres Besos',sub:'Sacsahuyaman · Pisco Acho. / Z. Naranja / Blue',price:15},
+  ],
+  ron:[
+    {id:'r1',name:'La Bandida',sub:'Mojito Clásico · Ron / H. Menta / Z. Limón',price:12},
+    {id:'r2',name:'Mojito Maracuyá',sub:'Ron Blanco / H. Menta / Z. Maracuyá',price:13},
+    {id:'r3',name:'La Tímida',sub:'Daiquiri de Fresa · Ron / Fresa / Z. Limón',price:14},
+    {id:'r4',name:'La Exótica',sub:'Piña Colada · Ron / Crema de Coco / Piña',price:15},
+    {id:'r5',name:'Sácame a Bailar',sub:'Cuba Libre · Ron / Z. Limón / Soda',price:11},
+  ],
+  vodka:[
+    {id:'v1',name:'Hasta Abajo',sub:'Screwdriver · Vodka Smirnoff / Z. Naranja',price:12},
+    {id:'v2',name:'La Intensa',sub:'Vodka Sunrise · Vodka / Z. Naranja / Granadina',price:14},
+    {id:'v3',name:'Ella Lo Profiere',sub:'Vodka Smirnoff / Licor de Manzana / Volt',price:15},
+    {id:'v4',name:'Ella Cae Sola',sub:'Laguna Azul · Vodka / Soda / Licor Blue',price:14},
+    {id:'v5',name:'El Traviesito',sub:'Ruso Negro · Vodka Smirnoff / Licor de Café',price:15},
+  ],
+  vino:[
+    {id:'w1',name:'Estoy Muy Roja',sub:'Tinto de Verano · Pisco / Vino Tinto / Z. Naranja',price:14},
+    {id:'w2',name:'El Calentón',sub:'New York Sour · Whiskey / Vino Tinto / Z. Limón',price:15},
+    {id:'w3',name:'La Traviesa',sub:'Sangría · Pisco / Vino Tinto / Manzana / Sodas',price:15},
+    {id:'w4',name:'Hasta que Caiga la Limeña',sub:'Pisco Acho. / Vino Tinto / Z. Fresa',price:14},
+  ]
+};
+
+const PROMO_2x12 = [
+  {id:'c1',name:'Sácame a Bailar',sub:'Cuba Libre · Ron Blanco / Z. Limón / Soda'},
+  {id:'c2',name:'La Bandida',sub:'Mojito Clásico · Ron Blanco / H. Menta / Z. Limón'},
+  {id:'c3',name:'La Malcriada',sub:'Chilcano Clásico · Pisco / Z. Limón / Ginger'},
+  {id:'c4',name:'Hasta Abajo',sub:'Screwdriver · Vodka Smirnoff / Z. Naranja'},
+];
+
+// State: carta individual
+let counts = {};
+Object.values(MENU).flat().forEach(c => counts[c.id] = 0);
+
+// State: promo sets confirmed
+let promoSets = []; // [{promo, items:[{id,name}], price}]
+
+// State: promo modal
+let activePromo = null;   // '2x12' | '2x18'
+let pmCounts = {};        // {id: count} — current selection in modal
+let activeTab = 'pisco';  // for 2x18
+
+// ─── CARTA RENDER ───
+function renderList(id, items, cls) {
+  document.getElementById(id).innerHTML = items.map(c=>`
+    <div class="item" id="item-${c.id}">
+      <div class="item-info">
+        <div class="item-name">${c.name}</div>
+        <div class="item-sub">${c.sub}</div>
+      </div>
+      <div class="item-price">S/${c.price}</div>
+      <div class="item-ctrl">
+        <button class="ibm" onclick="ch('${c.id}',-1)">−</button>
+        <div class="icnt" id="cnt-${c.id}">0</div>
+        <button class="ibp ${cls}" onclick="ch('${c.id}',1)">+</button>
+      </div>
+    </div>`).join('');
+}
+renderList('list-pisco', MENU.pisco, 'pisco');
+renderList('list-ron',   MENU.ron,   'ron');
+renderList('list-vodka', MENU.vodka, 'vodka');
+renderList('list-vino',  MENU.vino,  'vino');
+
+function ch(id, delta) {
+  counts[id] = Math.max(0, counts[id]+delta);
+  if(navigator.vibrate && delta>0) navigator.vibrate(22);
+  document.getElementById('cnt-'+id).textContent = counts[id];
+  document.getElementById('item-'+id).classList.toggle('selected', counts[id]>0);
+  updateSummary();
+}
+
+// ─── PROMO MODAL ───
+function promoConfig(p) {
+  return p === '2x12'
+    ? {label:'🔥 Clásicos 2×12', price:12, color:'pink', desc:'Elige 2 cocteles clásicos por S/12 el set. Puedes repetir.'}
+    : {label:'💀 Carta Completa 2×18', price:18, color:'green', desc:'Elige 2 cocteles de toda la carta (Pisco, Ron, Vodka o Vino) por S/18 el set.'};
+}
+
+function openPromo(promo) {
+  activePromo = promo;
+  pmCounts = {};
+  const cfg = promoConfig(promo);
+
+  document.getElementById('pmTitle').textContent = cfg.label;
+  document.getElementById('pmTitle').className = 'pm-title '+cfg.color;
+  document.getElementById('pmDesc').textContent = cfg.desc;
+  document.getElementById('pmProgCount').className = 'pm-prog-count '+cfg.color;
+  document.getElementById('pmProgBar').className = 'pm-prog-bar '+cfg.color;
+  document.getElementById('pmProgPrice').textContent = 'S/'+cfg.price;
+  document.getElementById('pmProgPrice').className = 'pm-prog-price '+cfg.color;
+  document.getElementById('btnAddSet').className = 'btn-add-set '+cfg.color;
+
+  // Show/hide tabs
+  document.getElementById('pmTabs').style.display = promo === '2x18' ? 'flex' : 'none';
+
+  if(promo === '2x12') {
+    PROMO_2x12.forEach(i => pmCounts[i.id] = 0);
+    renderPromoItems(PROMO_2x12, cfg.color);
+  } else {
+    // init all menu items
+    Object.values(MENU).flat().forEach(i => pmCounts[i.id] = 0);
+    activeTab = 'pisco';
+    renderTabItems();
+    // set active tab style
+    ['pisco','ron','vodka','vino'].forEach(t=>{
+      document.getElementById('tab-'+t).classList.toggle('active', t===activeTab);
+    });
+  }
+
+  renderAddedSets();
+  updatePromoProgress();
+  document.getElementById('pmBg').classList.remove('hidden');
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  ['pisco','ron','vodka','vino'].forEach(t=>{
+    document.getElementById('tab-'+t).classList.toggle('active', t===tab);
+  });
+  const cfg = promoConfig(activePromo);
+  renderTabItems();
+}
+
+function renderTabItems() {
+  const cfg = promoConfig(activePromo);
+  renderPromoItems(MENU[activeTab], cfg.color, true);
+}
+
+function renderPromoItems(items, colorCls, showPrice) {
+  document.getElementById('pmScroll').innerHTML = items.map(it=>`
+    <div class="pm-item${(pmCounts[it.id]||0)>0?' has-qty':''}" id="pm-${it.id}">
+      <div class="pm-item-info">
+        <div class="pm-item-name">${it.name}</div>
+        <div class="pm-item-sub">${it.sub}</div>
+      </div>
+      ${showPrice?`<div class="pm-item-price">S/${it.price}</div>`:''}
+      <div class="pm-ctrl">
+        <button class="pibm" onclick="pmCh('${it.id}',-1)">−</button>
+        <div class="picnt" id="pm-cnt-${it.id}">${pmCounts[it.id]||0}</div>
+        <button class="pibp ${colorCls}" onclick="pmCh('${it.id}',1)">+</button>
+      </div>
+    </div>`).join('');
+}
+
+function pmCh(id, delta) {
+  const total = Object.values(pmCounts).reduce((a,b)=>a+b,0);
+  if(delta>0 && total>=2) return; // max 2 per set
+  pmCounts[id] = Math.max(0, (pmCounts[id]||0)+delta);
+  if(navigator.vibrate && delta>0) navigator.vibrate(18);
+  const el = document.getElementById('pm-cnt-'+id);
+  if(el) el.textContent = pmCounts[id];
+  const row = document.getElementById('pm-'+id);
+  if(row) row.classList.toggle('has-qty', pmCounts[id]>0);
+  updatePromoProgress();
+}
+
+function updatePromoProgress() {
+  const total = Object.values(pmCounts).reduce((a,b)=>a+b,0);
+  document.getElementById('pmProgCount').textContent = total+' / 2';
+  document.getElementById('pmProgBar').style.width = (total/2*100)+'%';
+  const btn = document.getElementById('btnAddSet');
+  const cfg = promoConfig(activePromo);
+  if(total >= 2) {
+    btn.disabled = false;
+    btn.textContent = '✅ Agregar set — S/'+cfg.price;
+  } else {
+    btn.disabled = true;
+    btn.textContent = 'Elige '+(2-total)+' bebida'+(2-total!==1?'s':'')+' más';
+  }
+}
+
+function addSet() {
+  const cfg = promoConfig(activePromo);
+  // Build items list
+  const allItems = activePromo === '2x12'
+    ? PROMO_2x12
+    : Object.values(MENU).flat();
+  const selected = [];
+  allItems.forEach(it => {
+    for(let i=0; i<(pmCounts[it.id]||0); i++) selected.push({id:it.id, name:it.name});
+  });
+  promoSets.push({promo:activePromo, items:selected, price:cfg.price, color:cfg.color});
+  if(navigator.vibrate) navigator.vibrate([25,15,25]);
+
+  // Reset counts
+  Object.keys(pmCounts).forEach(k => pmCounts[k]=0);
+  // Refresh displayed items
+  if(activePromo === '2x12') renderPromoItems(PROMO_2x12, cfg.color);
+  else renderTabItems();
+
+  renderAddedSets();
+  updatePromoProgress();
+  updatePromoCards();
+  updateSummary();
+}
+
+function removeSet(idx) {
+  promoSets.splice(idx,1);
+  if(activePromo) renderAddedSets();
+  updatePromoCards();
+  updateSummary();
+}
+
+function renderAddedSets() {
+  const sets = promoSets.filter(s=>s.promo===activePromo);
+  const box = document.getElementById('pmSetsBox');
+  const list = document.getElementById('pmSetsList');
+  if(!sets.length){ box.style.display='none'; return; }
+  box.style.display='block';
+  list.innerHTML = sets.map(s=>{
+    const idx = promoSets.indexOf(s);
+    return `<div class="pm-set-row">
+      <div class="pm-set-names">${s.items.map(i=>i.name).join(' + ')}</div>
+      <div class="pm-set-price ${s.color}">S/${s.price}</div>
+      <button class="pm-set-del" onclick="removeSet(${idx})">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function closePromo() {
+  document.getElementById('pmBg').classList.add('hidden');
+  activePromo = null;
+}
+
+function updatePromoCards() {
+  ['2x12','2x18'].forEach(p=>{
+    const sets = promoSets.filter(s=>s.promo===p);
+    const card = document.getElementById('card'+p);
+    const hint = document.getElementById('hint'+p);
+    const cfg  = promoConfig(p);
+    if(sets.length>0){
+      card.classList.add('active-promo');
+      hint.textContent = sets.length+' set'+(sets.length!==1?'s':'')+' · S/'+(sets.length*cfg.price);
+    } else {
+      card.classList.remove('active-promo');
+      hint.textContent = 'Toca para elegir';
+    }
+  });
+}
+
+// ─── SUMMARY ───
+function getOrder() {
+  const items = [];
+  Object.values(MENU).flat().forEach(c=>{
+    if(counts[c.id]>0) items.push({name:c.name, qty:counts[c.id], price:c.price});
+  });
+  promoSets.forEach(s=>{
+    items.push({name:promoConfig(s.promo).label+': '+s.items.map(i=>i.name).join(' + '),
+      qty:1, price:s.price});
+  });
+  const total = items.reduce((t,i)=>t+i.qty*i.price,0);
+  const qty   = items.reduce((t,i)=>t+i.qty,0);
+  return {items,total,qty};
+}
+
+function updateSummary() {
+  const {items,total,qty} = getOrder();
+  document.getElementById('gTotal').textContent = total;
+  document.getElementById('obTotal').textContent = total>0?'S/ '+total:'';
+  const oc = document.getElementById('obCount');
+  oc.textContent = qty; oc.style.display = qty>0?'inline-block':'none';
+  document.getElementById('btnPedir').disabled = qty===0;
+  document.getElementById('botItems').textContent = qty===0
+    ? 'Agrega cocteles para pedir'
+    : qty+' coctel'+(qty!==1?'es':'')+' seleccionados';
+}
+
+// ─── CONFIRM ───
+function openConfirm() {
+  const {items,total,qty} = getOrder();
+  if(!qty) return;
+  const mesa = document.getElementById('mesaInput').value.trim();
+  document.getElementById('mMesa').textContent = mesa?'📍 '+mesa:'📍 Sin mesa indicada';
+  document.getElementById('mTotal').textContent = 'S/ '+total;
+  document.getElementById('modalSummary').innerHTML = items.map(i=>
+    `<div class="ms-row"><span class="ms-name">${i.qty>1?i.qty+'× ':''}${i.name}</span>
+     <span class="ms-price">S/${i.qty*i.price}</span></div>`).join('');
+  document.getElementById('modalBg').classList.remove('hidden');
+}
+function closeConfirm() { document.getElementById('modalBg').classList.add('hidden'); }
+
+// ─── WHATSAPP ───
+function sendWhatsApp() {
+  const {items,total} = getOrder();
+  const mesa = document.getElementById('mesaInput').value.trim()||'Sin especificar';
+  const nota = document.getElementById('notaInput').value.trim();
+  const hora = new Date().toTimeString().slice(0,5);
+  let msg = '🌙 *PEDIDO - LA NOCHE ASTRAL*\n─────────────────────\n';
+  msg += `📍 *Mesa/Nombre:* ${mesa}\n🕐 *Hora:* ${hora}\n─────────────────────\n*🍹 DETALLE:*\n`;
+  items.forEach(i=>{ msg+=`▸ ${i.qty>1?i.qty+'× ':''}${i.name} — S/${i.qty*i.price}\n`; });
+  msg += `─────────────────────\n💰 *TOTAL: S/${total}*\n`;
+  if(nota) msg += `\n💬 *Nota:* ${nota}\n`;
+  msg += '\n_Pedido enviado desde la carta online_ 📲';
+  window.open('https://wa.me/'+BAR_WHATSAPP+'?text='+encodeURIComponent(msg),'_blank');
+  closeConfirm();
+}
+</script>
+</body>
+</html>
